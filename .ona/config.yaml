@@ -1,0 +1,20 @@
+services:
+  http:
+    name: HTTP service
+    description: Development HTTP service
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
+    commands:
+      start: |
+        ona environment port open 8000 --admission creator_only --name "HTTP service"
+        exec nix-shell --run 'make serve'
+      ready: curl -fsS http://localhost:8000/healthz
+
+tasks:
+  check:
+    name: Run checks
+    description: Compile and run the Python test suite
+    triggeredBy:
+      - manual
+    command: nix-shell --run 'make check'
